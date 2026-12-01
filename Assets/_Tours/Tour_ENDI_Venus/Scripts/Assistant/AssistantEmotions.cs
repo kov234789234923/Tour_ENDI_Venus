@@ -1,11 +1,14 @@
+
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
 [RequireComponent(typeof(AssistantController))]
 public class AssistantEmotions : MonoBehaviour
 {
-    public enum Emotion { Neutral, Happy, Excited, Surprised, Worried, Thinking, Sad }
+    public enum Emotion
+    {
+        Neutral, Happy, Excited, Surprised, Worried, Thinking, Sad
+    }
 
     private struct Look
     {
@@ -13,18 +16,17 @@ public class AssistantEmotions : MonoBehaviour
         public float intensity;
         public float pulseAmount;
         public float pulseSpeed;
-        public string face;
     }
 
     private static readonly Dictionary<Emotion, Look> Looks = new Dictionary<Emotion, Look>
     {
-        { Emotion.Neutral,   new Look { color = new Color(1f, 0.70f, 0.25f), intensity = 1.6f, pulseAmount = 0.02f, pulseSpeed = 2f,  face = "o_o" } },
-        { Emotion.Happy,     new Look { color = new Color(1f, 0.90f, 0.35f), intensity = 2.2f, pulseAmount = 0.05f, pulseSpeed = 3f,  face = "^_^" } },
-        { Emotion.Excited,   new Look { color = new Color(1f, 0.50f, 0.15f), intensity = 2.8f, pulseAmount = 0.09f, pulseSpeed = 7f,  face = "^o^" } },
-        { Emotion.Surprised, new Look { color = new Color(0.6f, 0.95f, 1f),  intensity = 2.6f, pulseAmount = 0.12f, pulseSpeed = 10f, face = "O_O" } },
-        { Emotion.Worried,   new Look { color = new Color(1f, 0.25f, 0.15f), intensity = 2.0f, pulseAmount = 0.06f, pulseSpeed = 12f, face = "o_O" } },
-        { Emotion.Thinking,  new Look { color = new Color(0.65f, 0.5f, 1f),  intensity = 1.5f, pulseAmount = 0.03f, pulseSpeed = 1.5f, face = "?_?" } },
-        { Emotion.Sad,       new Look { color = new Color(0.25f, 0.4f, 1f),  intensity = 1.0f, pulseAmount = 0.02f, pulseSpeed = 1f,  face = ";_;" } }
+        { Emotion.Neutral,   new Look { color = new Color(1f, 0.70f, 0.25f), intensity = 1.6f, pulseAmount = 0.02f, pulseSpeed = 2f } },
+        { Emotion.Happy,     new Look { color = new Color(1f, 0.90f, 0.35f), intensity = 2.2f, pulseAmount = 0.05f, pulseSpeed = 3f } },
+        { Emotion.Excited,   new Look { color = new Color(1f, 0.50f, 0.15f), intensity = 2.8f, pulseAmount = 0.09f, pulseSpeed = 7f } },
+        { Emotion.Surprised, new Look { color = new Color(0.6f, 0.95f, 1f), intensity = 2.6f, pulseAmount = 0.12f, pulseSpeed = 10f } },
+        { Emotion.Worried,   new Look { color = new Color(1f, 0.25f, 0.15f), intensity = 2.0f, pulseAmount = 0.06f, pulseSpeed = 12f } },
+        { Emotion.Thinking,  new Look { color = new Color(0.65f, 0.5f, 1f), intensity = 1.5f, pulseAmount = 0.03f, pulseSpeed = 1.5f } },
+        { Emotion.Sad,       new Look { color = new Color(0.25f, 0.4f, 1f), intensity = 1.0f, pulseAmount = 0.02f, pulseSpeed = 1f } }
     };
 
     private static readonly Dictionary<string, Emotion> ByLine = new Dictionary<string, Emotion>
@@ -44,12 +46,15 @@ public class AssistantEmotions : MonoBehaviour
         { "S12_L01", Emotion.Excited }
     };
 
+    private static readonly int[] ScreenIndex = { 0, 1, 14, 5, 9, 6, 8 };
+
     [SerializeField] private AssistantController _assistant;
     [SerializeField] private Light _glow;
-    [SerializeField] private float _faceHeight = 0.2f;
+    [SerializeField] private NeuroScreenEmotion _screen;
 
-    private readonly List<Material> _materials = new List<Material>();
-    private TMP_Text _face;
+    private readonly List<Material> _materialInstances = new List<Material>();
+    private readonly List<Material> _emissionMaterials = new List<Material>();
+
     private Emotion _current = Emotion.Neutral;
     private Color _color;
     private float _intensity;
@@ -58,101 +63,121 @@ public class AssistantEmotions : MonoBehaviour
 
     private void Awake()
     {
-        if (_assistant == null) _assistant = GetComponent<AssistantController>();
+        if (_assistant == null)
+            _assistant = GetComponent<AssistantController>();
 
-        foreach (var r in GetComponentsInChildren<Renderer>(true))
+        FindScreen();
+
+        if (_glow == null)
+            _glow = GetComponentInChildren<Light>(true);
+
+        foreach (Renderer renderer in GetComponentsInChildren<Renderer>(true))
         {
-            if (r.GetComponentInParent<Canvas>() != null || r.GetComponent<TMP_Text>() != null) continue;
-            foreach (var m in r.materials)
+            if (renderer.GetComponentInParent<Canvas>() != null)
+                continue;
+
+            foreach (Material material in renderer.materials)
             {
-                if (m == null || !m.HasProperty("_EmissionColor")) continue;
-                m.EnableKeyword("_EMISSION");
-                _materials.Add(m);
+                if (material == null)
+                    continue;
+
+                _materialInstances.Add(material);
+
+                if (material.HasProperty("_EmissionColor"))
+                {
+                    material.EnableKeyword("_EMISSION");
+                    _emissionMaterials.Add(material);
+                }
             }
         }
 
-        if (_glow == null) _glow = GetComponentInChildren<Light>(true);
-        if (_glow == null)
-        {
-            var go = new GameObject("EmotionGlow");
-            go.transform.SetParent(transform, false);
-            _glow = go.AddComponent<Light>();
-            _glow.type = LightType.Point;
-            _glow.range = 7f;
-            _glow.shadows = LightShadows.None;
-        }
-
-        FindScreen();
-        if (_screen == null) BuildFace();
         _color = Looks[Emotion.Neutral].color;
         _intensity = Looks[Emotion.Neutral].intensity;
+
+        SetEmotion(Emotion.Neutral);
+    }
+
+    private void FindScreen()
+    {
+        if (_screen == null)
+            _screen = GetComponentInChildren<NeuroScreenEmotion>(true);
+
+        Renderer monitor = null;
+
+        foreach (Renderer renderer in GetComponentsInChildren<Renderer>(true))
+        {
+            if (renderer.name.Contains("Monitor"))
+            {
+                monitor = renderer;
+                break;
+            }
+        }
+
+        if (_screen == null && monitor != null)
+            _screen = gameObject.AddComponent<NeuroScreenEmotion>();
+
+        if (_screen == null)
+        {
+            Debug.LogError("AssistantEmotions: экран робота не найден.", this);
+            return;
+        }
+
+        if (_screen.ScreenRenderer == null && monitor != null)
+            _screen.Configure(monitor, new Vector2(0.500035f, 0.50681f), 0.99191f);
+
+        if (_screen.ScreenRenderer == null)
+            Debug.LogError("AssistantEmotions: не назначен Screen Renderer.", this);
     }
 
     private void OnEnable()
     {
-        if (_assistant == null) return;
         _assistant.LineStarted += OnLineStarted;
         _assistant.QueueEmpty += OnQueueEmpty;
     }
 
     private void OnDisable()
     {
-        if (_assistant == null) return;
         _assistant.LineStarted -= OnLineStarted;
         _assistant.QueueEmpty -= OnQueueEmpty;
     }
 
-    public void SetEmotion(Emotion emotion)
+    private void OnDestroy()
     {
-        _current = emotion;
-        if (_face != null) _face.text = Looks[emotion].face;
-        if (_screen != null && _setScreen != null) _setScreen.Invoke(_screen, new object[] { ScreenIndex[(int)emotion] });
+        foreach (Material material in _materialInstances)
+            Destroy(material);
+
+        _materialInstances.Clear();
+        _emissionMaterials.Clear();
     }
 
-    private static readonly int[] ScreenIndex = { 0, 1, 14, 5, 9, 6, 8 };
-
-    private Component _screen;
-    private System.Reflection.MethodInfo _setScreen;
-
-    private void FindScreen()
+    public void SetEmotion(Emotion emotion)
     {
-        System.Type type = null;
-        foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
-        {
-            type = assembly.GetType("NeuroScreenEmotion");
-            if (type != null) break;
-        }
-        if (type == null) return;
+        if (!Looks.ContainsKey(emotion))
+            emotion = Emotion.Neutral;
 
-        _screen = GetComponentInChildren(type, true);
-        if (_screen == null)
-        {
-            Renderer monitor = null;
-            foreach (var r in GetComponentsInChildren<Renderer>(true))
-            {
-                if (r.name.Contains("Monitor")) { monitor = r; break; }
-            }
-            if (monitor == null)
-            {
-                Debug.LogWarning("[AssistantEmotions] У робота нет экрана Monitor_low, эмоции на лице не работают.", this);
-                return;
-            }
-            _screen = gameObject.AddComponent(type);
-            type.GetMethod("Configure")?.Invoke(_screen, new object[] { monitor, new Vector2(0.500035f, 0.50681f), 0.99191f });
-        }
-        _setScreen = type.GetMethod("SetEmotion", new[] { typeof(int) });
+        _current = emotion;
+
+        if (_screen != null)
+            _screen.SetEmotion(ScreenIndex[(int)emotion]);
     }
 
     private void OnLineStarted(string id)
     {
-        SetEmotion(ByLine.TryGetValue(id, out Emotion e) ? e : Emotion.Neutral);
+        if (ByLine.TryGetValue(id, out Emotion emotion))
+            SetEmotion(emotion);
+        else
+            SetEmotion(Emotion.Neutral);
     }
 
-    private void OnQueueEmpty() => SetEmotion(Emotion.Neutral);
+    private void OnQueueEmpty()
+    {
+        SetEmotion(Emotion.Neutral);
+    }
 
     private void Update()
     {
         Look look = Looks[_current];
+
         float dt = Time.deltaTime;
         float pulse = Mathf.Sin(Time.time * look.pulseSpeed);
 
@@ -162,38 +187,14 @@ public class AssistantEmotions : MonoBehaviour
         if (_glow != null)
         {
             _glow.color = _color;
-            _glow.intensity = _intensity * (1f + pulse * (0.1f + look.pulseAmount * 3f));
-        }
-        Color emission = _color * (0.6f + 0.4f * (pulse * 0.5f + 0.5f));
-        foreach (var m in _materials)
-        {
-            if (m != null) m.SetColor("_EmissionColor", emission);
-        }
-    }
-
-    private void BuildFace()
-    {
-        float top = transform.position.y;
-        foreach (var r in GetComponentsInChildren<Renderer>())
-        {
-            if (r.GetComponentInParent<Canvas>() != null || r.GetComponent<TMP_Text>() != null) continue;
-            top = Mathf.Max(top, r.bounds.max.y);
+            _glow.intensity = _intensity *
+                (1f + pulse * (0.1f + look.pulseAmount * 3f));
         }
 
-        var go = new GameObject("EmotionFace");
-        go.transform.SetParent(transform, false);
-        go.transform.position = new Vector3(transform.position.x, top + _faceHeight, transform.position.z);
-        float s = Mathf.Max(0.0001f, transform.lossyScale.x);
-        go.transform.localScale = Vector3.one / s;
-        go.AddComponent<Billboard>();
+        Color emission = _color *
+            (0.6f + 0.4f * (pulse * 0.5f + 0.5f));
 
-        var text = go.AddComponent<TextMeshPro>();
-        text.richText = false;
-        text.fontSize = 3f;
-        text.fontStyle = FontStyles.Bold;
-        text.alignment = TextAlignmentOptions.Center;
-        text.color = Color.white;
-        text.text = Looks[Emotion.Neutral].face;
-        _face = text;
+        foreach (Material material in _emissionMaterials)
+            material.SetColor("_EmissionColor", emission);
     }
 }

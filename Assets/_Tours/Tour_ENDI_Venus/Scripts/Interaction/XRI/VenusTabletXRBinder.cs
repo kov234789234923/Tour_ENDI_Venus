@@ -1,90 +1,123 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Filtering;
 
+/// <summary>
+/// Connects the tablet and quiz buttons to their press handlers.
+/// </summary>
 public class VenusTabletXRBinder : MonoBehaviour
 {
-    private const string PokeFilterType = "UnityEngine.XR.Interaction.Toolkit.Filters.XRPokeFilter";
+    [SerializeField] private VenusTabletScreen _tabletScreen;
+    [SerializeField] private QuizPanel _quizPanel;
 
-    private float _next;
-    private readonly List<KeyValuePair<string, GameObject>> _buttons = new List<KeyValuePair<string, GameObject>>();
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void Create()
+    private void OnEnable()
     {
-        if (FindFirstObjectByType<VenusTabletXRBinder>() != null) return;
-        new GameObject("VenusTabletXRBinder").AddComponent<VenusTabletXRBinder>();
+        if (_tabletScreen == null) return;
+
+        _tabletScreen.Ready += BindTablet;
+        if (_tabletScreen.IsReady) BindTablet();
     }
 
-    private void Update()
+    private void Start()
     {
-        if (Time.unscaledTime < _next) return;
-        _next = Time.unscaledTime + 0.5f;
+        if (_quizPanel == null || !_quizPanel.IsReady)
+        {
+            Debug.LogError("[PanelXR] QuizPanel не назначен или ещё не готов.", this);
+            return;
+        }
 
-        foreach (var screen in FindObjectsByType<VenusTabletScreen>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            if (screen.XrBound || !screen.IsReady) continue;
-            Bind(screen, screen);
-        }
-        foreach (var quiz in FindObjectsByType<QuizPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            if (quiz.XrBound || !quiz.IsReady) continue;
-            Bind(quiz, quiz);
-        }
+        BindQuizPanel();
     }
 
-    private void Bind(IPressPanel panel, Component owner)
+    private void OnDisable()
     {
-        _buttons.Clear();
-        panel.GetButtons(_buttons);
-        var pokeType = FindType(PokeFilterType);
+        if (_tabletScreen != null)
+            _tabletScreen.Ready -= BindTablet;
+    }
 
-        foreach (var pair in _buttons)
+    private void BindTablet()
+    {
+        if (_tabletScreen == null || !_tabletScreen.IsReady) return;
+        if (_tabletScreen.XrBound) return;
+
+        List<KeyValuePair<string, GameObject>> buttons = new List<KeyValuePair<string, GameObject>>();
+        _tabletScreen.GetButtons(buttons);
+
+        foreach (KeyValuePair<string, GameObject> pair in buttons)
+            BindExistingButton(_tabletScreen, _tabletScreen, pair.Key, pair.Value);
+
+        _tabletScreen.XrBound = true;
+    }
+
+    private void BindQuizPanel()
+    {
+        if (_quizPanel.XrBound) return;
+
+        List<KeyValuePair<string, GameObject>> buttons = new List<KeyValuePair<string, GameObject>>();
+        _quizPanel.GetButtons(buttons);
+
+        foreach (KeyValuePair<string, GameObject> pair in buttons)
         {
-            string id = pair.Key;
-            GameObject go = pair.Value;
-            if (go == null || go.GetComponent<XRSimpleInteractable>() != null) continue;
+            GameObject button = pair.Value;
+            if (button == null) continue;
 
-            var simple = go.AddComponent<XRSimpleInteractable>();
-            simple.selectEntered.AddListener(args =>
+            XRSimpleInteractable interactable = button.GetComponent<XRSimpleInteractable>();
+            if (interactable == null)
+                interactable = button.AddComponent<XRSimpleInteractable>();
+
+            XRPokeFilter pokeFilter = button.GetComponent<XRPokeFilter>();
+            if (pokeFilter == null)
+                pokeFilter = button.AddComponent<XRPokeFilter>();
+
+            BindButton(_quizPanel, _quizPanel, pair.Key, button, interactable, pokeFilter);
+        }
+
+        _quizPanel.XrBound = true;
+    }
+
+    private void BindExistingButton(IPressPanel panel, Component owner, string id, GameObject button)
+    {
+        if (button == null) return;
+
+        XRSimpleInteractable interactable = button.GetComponent<XRSimpleInteractable>();
+        XRPokeFilter pokeFilter = button.GetComponent<XRPokeFilter>();
+        Collider buttonCollider = button.GetComponent<Collider>();
+
+        if (interactable == null || pokeFilter == null || buttonCollider == null)
+        {
+            Debug.LogError("[PanelXR] На кнопке планшета " + button.name
+                + " должны быть Collider, XRSimpleInteractable и XRPokeFilter.", button);
+            return;
+        }
+
+        BindButton(panel, owner, id, button, interactable, pokeFilter);
+    }
+
+    private void BindButton(IPressPanel panel, Component owner, string id, GameObject button,
+        XRSimpleInteractable interactable, XRPokeFilter pokeFilter)
+    {
+        Collider buttonCollider = button.GetComponent<Collider>();
+        if (buttonCollider == null)
+        {
+            Debug.LogError("[PanelXR] У кнопки " + button.name + " отсутствует Collider.", button);
+            return;
+        }
+
+        pokeFilter.pokeCollider = buttonCollider;
+        interactable.selectEntered.AddListener(args =>
+        {
+            Component hand = args.interactorObject as Component;
+            if (panel.PressButton(id, out string reason))
+                Haptics.Select(hand);
+            else
             {
-                var hand = args.interactorObject as Component;
-                if (panel.PressButton(id, out string reason))
-                {
-                    Haptics.Select(hand);
-                }
-                else
-                {
-                    Haptics.Error(hand);
-                    Debug.LogWarning("[PanelXR] " + reason, owner);
-                }
-            });
-
-            simple.hoverEntered.AddListener(args => Haptics.Pulse(args.interactorObject as Component, 0.1f, 0.03f));
-
-            if (pokeType == null) continue;
-            try
-            {
-                var filter = go.AddComponent(pokeType);
-                var property = pokeType.GetProperty("pokeCollider");
-                if (property != null && property.CanWrite) property.SetValue(filter, go.GetComponent<Collider>());
+                Haptics.Error(hand);
+                Debug.LogWarning("[PanelXR] " + reason, owner);
             }
-            catch (Exception e)
-            {
-                Debug.LogWarning("[PanelXR] Не удалось добавить XRPokeFilter на " + go.name + ": " + e.Message, go);
-            }
-        }
-        panel.XrBound = true;
-    }
+        });
 
-    private static Type FindType(string fullName)
-    {
-        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-        {
-            var t = assembly.GetType(fullName);
-            if (t != null) return t;
-        }
-        return null;
+        interactable.hoverEntered.AddListener(args =>
+            Haptics.Pulse(args.interactorObject as Component, 0.1f, 0.03f));
     }
 }

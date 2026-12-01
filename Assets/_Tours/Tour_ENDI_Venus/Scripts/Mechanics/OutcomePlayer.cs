@@ -15,6 +15,11 @@ public class OutcomePlayer : MonoBehaviour
     public void Play(Outcome o)
     {
         if (o == null) return;
+        if (_stages == null || _stats == null || _assistant == null || _journal == null)
+        {
+            Debug.LogError("[OutcomePlayer] Назначьте StageManager, AttemptStats, AssistantController и JournalService в Inspector.", this);
+            return;
+        }
 
         string stageId = _stages.Current != null ? _stages.Current.stageId : "-";
         _stats.Record(stageId, o.kind);

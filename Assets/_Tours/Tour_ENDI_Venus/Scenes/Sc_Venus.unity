@@ -2752,37 +2752,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1697657384718403048, guid: b18f284bc3b20e041aff47845027e1a7, type: 3}
   m_PrefabInstance: {fileID: 1583557726}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &371306522
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 371306523}
-  m_Layer: 8
-  m_Name: GrabPoint
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &371306523
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 371306522}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 401105295}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &372150491
 GameObject:
   m_ObjectHideFlags: 0
@@ -3082,27 +3051,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4213637964537562633, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
   m_PrefabInstance: {fileID: 1784398013}
   m_PrefabAsset: {fileID: 0}
---- !u!65 &401105298
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 401105294}
-  m_Material: {fileID: 571190907}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.039907, y: 0.4, z: 0.69071907}
-  m_Center: {x: 0, y: -0.004950002, z: 0}
 --- !u!114 &401105299
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3203,7 +3151,7 @@ MonoBehaviour:
   m_StartingHoverFilters: []
   m_StartingSelectFilters: []
   m_StartingInteractionStrengthFilters: []
-  m_AttachTransform: {fileID: 371306523}
+  m_AttachTransform: {fileID: 1784398031}
   m_SecondaryAttachTransform: {fileID: 0}
   m_UseDynamicAttach: 0
   m_MatchAttachPosition: 1
@@ -3301,6 +3249,8 @@ MonoBehaviour:
     \u0438\u043B\u0438 Grip \u043D\u0430 \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u043B\u0435\u0440\u0435"
   _height: 0.35
   _fontSize: 0.7
+  _label: {fileID: 1784398014}
+  _headCamera: {fileID: 261681002}
 --- !u!114 &401105308
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3314,8 +3264,55 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Tour_ENDI_Venus.XRInteraction::VenusTabletStickyGrab
   _handAnchorOverride: {fileID: 0}
+  _grabPoint: {fileID: 1784398031}
   _heldPositionOffset: {x: 0, y: 0, z: 0.02}
   _heldRotationOffset: {x: 0, y: 0, z: 0}
+--- !u!114 &401105310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 401105294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abdd4ad2ce2657c45b4f8fed5d3bccd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Tour_ENDI_Venus::VenusTabletScreen
+  _objectId: item_venus_tablet
+  _grabPoint: {fileID: 1784398031}
+  _canvas: {fileID: 1784398030}
+  _status: {fileID: 1784398029}
+  _buttons:
+  - id: btn_monitor
+    root: {fileID: 1784398027}
+    image: {fileID: 1784398028}
+    label: {fileID: 1784398026}
+    round: 0
+  - id: btn_program_soil
+    root: {fileID: 1784398024}
+    image: {fileID: 1784398025}
+    label: {fileID: 1784398023}
+    round: 0
+  - id: btn_send
+    root: {fileID: 1784398021}
+    image: {fileID: 1784398022}
+    label: {fileID: 1784398020}
+    round: 0
+  - id: btn_teleport
+    root: {fileID: 1784398018}
+    image: {fileID: 1784398019}
+    label: {fileID: 1784398017}
+    round: 1
+  _progressBar: {fileID: 1784398016}
+  _progressFill: {fileID: 1784398015}
+  _screenRenderer: {fileID: 1784398032}
+  _screenMaterialIndex: 1
+  _screenOnColor: {r: 0.1, g: 0.85, b: 0.95, a: 1}
+  _screenOffColor: {r: 0.02, g: 0.03, b: 0.04, a: 1}
+  _emission: 1.6
+  _manager: {fileID: 2142698302}
+  _sequence: {fileID: 915615086}
 --- !u!1001 &431603355
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4197,19 +4194,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 558651963}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
---- !u!134 &571190907
-PhysicsMaterial:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: VenusTablet
-  serializedVersion: 2
-  m_DynamicFriction: 0.6
-  m_StaticFriction: 0.7
-  m_Bounciness: 0.05
-  m_FrictionCombine: 0
-  m_BounceCombine: 0
 --- !u!1 &577024661
 GameObject:
   m_ObjectHideFlags: 0
@@ -4388,6 +4372,40 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 582149642}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &586850142 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8000000000000000001, guid: b18f284bc3b20e041aff47845027e1a7, type: 3}
+  m_PrefabInstance: {fileID: 1583557726}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &586850144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 586850142}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &586888574
 GameObject:
   m_ObjectHideFlags: 0
@@ -5974,7 +5992,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca916b3451ff7494b8df44be9d2c98a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Tour_ENDI_Venus::DrillController
-  _animator: {fileID: 0}
+  _animator: {fileID: 2516892604309625198, guid: 4c7f238e93286b845bae2443c88bb0b8, type: 3}
 --- !u!4 &774921714 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8936261970206293542, guid: 4c7f238e93286b845bae2443c88bb0b8, type: 3}
@@ -6749,55 +6767,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 182135694}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &858318954
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 858318956}
-  - component: {fileID: 858318955}
-  m_Layer: 0
-  m_Name: QuizPanel
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &858318955
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 858318954}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2a675fe823f975c4a93b3f1f8a3e53c2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Tour_ENDI_Venus::QuizPanel
-  _pixelSize: {x: 1000, y: 640}
-  _worldScale: 0.001
-  _distance: 0.9
-  _heightOffset: -0.2
-  _sideOffset: 0.55
---- !u!4 &858318956
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 858318954}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &880866364
 GameObject:
@@ -8061,7 +8030,7 @@ MonoBehaviour:
   _activeStageIds:
   - S10
   _data: {fileID: 11400000, guid: cbef2a3015d03364f83d0455d05bc023, type: 2}
-  _panel: {fileID: 858318955}
+  _panel: {fileID: 1934975094}
   _assistant: {fileID: 349802367}
   _journal: {fileID: 1576322427}
   _correctOutcome:
@@ -10109,8 +10078,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e1315c761ec8ec44198026b988274b5a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Tour_ENDI_Venus::VenusPlayerBody
-  _head: {fileID: 0}
+  _head: {fileID: 261681005}
   _radius: 0.25
+  _stepOffset: 0.3
+  _slopeLimit: 50
+  _skinWidth: 0.03
+  _useExternalDriver: 0
   _minHeight: 0.6
   _maxHeight: 2.2
   _gravity: 8.87
@@ -13411,10 +13384,17 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Neuro_VenusProbe
       objectReference: {fileID: 0}
+    - target: {fileID: 4715100245594759058, guid: b18f284bc3b20e041aff47845027e1a7, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 7ffa9964b5078704f8c004376010e272, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8000000000000000001, guid: b18f284bc3b20e041aff47845027e1a7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 586850144}
   m_SourcePrefab: {fileID: 100100000, guid: b18f284bc3b20e041aff47845027e1a7, type: 3}
 --- !u!1 &1585129268
 GameObject:
@@ -13980,59 +13960,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1644753435}
   m_Mesh: {fileID: 4300000, guid: 4d50d6d7f43e35d46a77348a55e64a2a, type: 2}
---- !u!1 &1647329294
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1647329295}
-  - component: {fileID: 1647329296}
-  m_Layer: 8
-  m_Name: GrabZone
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1647329295
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1647329294}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 401105295}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!135 &1647329296
-SphereCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1647329294}
-  m_Material: {fileID: 571190907}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Radius: 0.3
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1647430856
 GameObject:
   m_ObjectHideFlags: 0
@@ -14922,15 +14849,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4213637964537562633, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1
+      value: 0.3365686
       objectReference: {fileID: 0}
     - target: {fileID: 4213637964537562633, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1
+      value: 0.3365686
       objectReference: {fileID: 0}
     - target: {fileID: 4213637964537562633, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.4
+      value: 0.47119603
       objectReference: {fileID: 0}
     - target: {fileID: 4213637964537562633, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
       propertyPath: m_LocalPosition.x
@@ -14974,17 +14901,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 4213637964537562633, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 371306523}
-    - targetCorrespondingSourceObject: {fileID: 4213637964537562633, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1647329295}
+    m_AddedGameObjects: []
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 3544906628252622003, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 401105298}
     - targetCorrespondingSourceObject: {fileID: 3544906628252622003, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
       insertIndex: -1
       addedObject: {fileID: 401105302}
@@ -15003,7 +14921,165 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3544906628252622003, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
       insertIndex: -1
       addedObject: {fileID: 401105308}
+    - targetCorrespondingSourceObject: {fileID: 3544906628252622003, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 401105310}
   m_SourcePrefab: {fileID: 100100000, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+--- !u!114 &1784398014 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4016799053216772258, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9541d86e2fd84c1d9990edf0852d74ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshPro
+--- !u!224 &1784398015 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 1891516902638538708, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1784398016 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2323116093031874565, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1784398017 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3873935013875587795, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!1 &1784398018 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7942744465598873299, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1784398019 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4055767489751574861, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1784398018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!114 &1784398020 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8400232397865813072, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!1 &1784398021 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 77021341565085793, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1784398022 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7268354026444029692, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1784398021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!114 &1784398023 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8951713646127208300, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!1 &1784398024 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3645919058552388605, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1784398025 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3075842873687018841, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1784398024}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!114 &1784398026 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8044712823757089984, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!1 &1784398027 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5303442643709479240, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1784398028 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7305570291940680088, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1784398027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!114 &1784398029 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4131284293986055326, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!223 &1784398030 stripped
+Canvas:
+  m_CorrespondingSourceObject: {fileID: 6322684698712439870, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1784398031 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4396983522763073210, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &1784398032 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 3040762885228952934, guid: f325ef8c0ecae0a49bc4c8952289c965, type: 3}
+  m_PrefabInstance: {fileID: 1784398013}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1802551631
 GameObject:
   m_ObjectHideFlags: 0
@@ -16140,6 +16216,74 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8ebffbb77b0643d46b2b2448d2ead5fc, type: 3}
+--- !u!1001 &1934975093
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 543363283418302888, guid: f78a23918a6fb9643af734562297e352, type: 3}
+      propertyPath: m_Name
+      value: PF_Venus_QuizPanel
+      objectReference: {fileID: 0}
+    - target: {fileID: 5076475837012075516, guid: f78a23918a6fb9643af734562297e352, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5076475837012075516, guid: f78a23918a6fb9643af734562297e352, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5076475837012075516, guid: f78a23918a6fb9643af734562297e352, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5076475837012075516, guid: f78a23918a6fb9643af734562297e352, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5076475837012075516, guid: f78a23918a6fb9643af734562297e352, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5076475837012075516, guid: f78a23918a6fb9643af734562297e352, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5076475837012075516, guid: f78a23918a6fb9643af734562297e352, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5076475837012075516, guid: f78a23918a6fb9643af734562297e352, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5076475837012075516, guid: f78a23918a6fb9643af734562297e352, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5076475837012075516, guid: f78a23918a6fb9643af734562297e352, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f78a23918a6fb9643af734562297e352, type: 3}
+--- !u!114 &1934975094 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5439214031100151449, guid: f78a23918a6fb9643af734562297e352, type: 3}
+  m_PrefabInstance: {fileID: 1934975093}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a675fe823f975c4a93b3f1f8a3e53c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Tour_ENDI_Venus::QuizPanel
 --- !u!1 &1935612395
 GameObject:
   m_ObjectHideFlags: 0
@@ -17786,6 +17930,7 @@ GameObject:
   - component: {fileID: 2142698302}
   - component: {fileID: 2142698301}
   - component: {fileID: 2142698300}
+  - component: {fileID: 2142698305}
   m_Layer: 0
   m_Name: ScenarioSystems
   m_TagString: Untagged
@@ -17806,14 +17951,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Tour_ENDI_Venus::VenusDirector
   _stages: {fileID: 2142698302}
+  _stats: {fileID: 1576322429}
+  _journal: {fileID: 1576322427}
   _resetStage: S01
   _endStage: S10
   _dropStage: S05
   _questStage: S06
-  _sendStage: S06
-  _teleportStage: S09
-  _sendId: btn_send
-  _teleportId: btn_teleport
   _player: {fileID: 1272333412}
   _assistant: {fileID: 349802369}
   _fader: {fileID: 1197345447}
@@ -17821,10 +17964,9 @@ MonoBehaviour:
   _assistantQuestPoint: {fileID: 6049270}
   _lander: {fileID: 1621555959}
   _tablet: {fileID: 401105294}
+  _tabletScreen: {fileID: 401105310}
   _drill: {fileID: 774921711}
   _tabletStand: {fileID: 495376742}
-  _sendButton: {fileID: 0}
-  _teleportButton: {fileID: 0}
   _dropHeight: 50
   _gravity: 8.87
   _maxFallSpeed: 16
@@ -17957,8 +18099,7 @@ MonoBehaviour:
       m_PersistentCalls:
         m_Calls: []
   - data: {fileID: 11400000, guid: c3d1dd79da10c694faa24818eec14135, type: 2}
-    activeObjects:
-    - {fileID: 0}
+    activeObjects: []
     onEnter:
       m_PersistentCalls:
         m_Calls: []
@@ -18028,6 +18169,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2142698305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2142698299}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a64c2269aa8eccb43bd0258af73d5651, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Tour_ENDI_Venus.XRInteraction::VenusTabletXRBinder
+  _tabletScreen: {fileID: 401105310}
+  _quizPanel: {fileID: 1934975094}
 --- !u!1 &2145330505
 GameObject:
   m_ObjectHideFlags: 0
@@ -18199,5 +18354,5 @@ SceneRoots:
   - {fileID: 1576322430}
   - {fileID: 915615087}
   - {fileID: 1029067057}
-  - {fileID: 858318956}
   - {fileID: 1103890350}
+  - {fileID: 1934975093}

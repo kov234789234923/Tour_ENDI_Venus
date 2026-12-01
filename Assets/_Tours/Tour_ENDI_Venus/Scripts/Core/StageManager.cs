@@ -30,15 +30,6 @@ public class StageManager : MonoBehaviour
     public event Action ScenarioCompleted;
     public event Action<InteractionEvent> InteractionReceived;
 
-#if UNITY_EDITOR
-    internal List<StageBinding> EditorStages => _stages;
-
-    internal void EditorSetup(AssistantController assistant, bool autoStart)
-    {
-        _assistant = assistant;
-        _autoStart = autoStart;
-    }
-#endif
 
     private void Awake()
     {

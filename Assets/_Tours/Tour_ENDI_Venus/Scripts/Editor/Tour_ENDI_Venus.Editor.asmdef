@@ -1,0 +1,22 @@
+{
+  "name": "Tour_ENDI_Venus.Editor",
+  "rootNamespace": "",
+  "references": [
+    "Tour_ENDI_Venus",
+    "Tour_ENDI_Venus.XRInteraction",
+    "Unity.XR.Interaction.Toolkit",
+    "Unity.TextMeshPro",
+    "UnityEngine.UI"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

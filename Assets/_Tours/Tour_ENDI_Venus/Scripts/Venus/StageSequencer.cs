@@ -43,44 +43,6 @@ public class StageSequencer : MonoBehaviour
     private Coroutine _routine;
     private bool _linesDone;
 
-#if UNITY_EDITOR
-    public void EditorSetup(StageManager stages, AssistantController assistant, VenusLocationSwitcher switcher,
-        DrillController drill, List<Rule> rules)
-    {
-        _stages = stages;
-        _assistant = assistant;
-        _switcher = switcher;
-        _drill = drill;
-        _rules = rules;
-    }
-#endif
-
-    private void Awake() => NormalizeTabletRules();
-
-    private void NormalizeTabletRules()
-    {
-        foreach (var rule in _rules)
-        {
-            if (rule.stageId == "S06")
-            {
-                if (rule.mode == AdvanceMode.Manual) continue;
-                Debug.LogWarning($"[StageSequencer] Правило S06 исправлено: квест ведёт SequenceMechanic, режим Manual (было {rule.mode}).", this);
-                rule.mode = AdvanceMode.Manual;
-                continue;
-            }
-
-            if (rule.stageId != "S09") continue;
-            string expected = VenusTabletScreen.TeleportId;
-            if (rule.mode == AdvanceMode.Interaction && rule.objectId == expected && rule.kind == InteractionKind.Pressed) continue;
-
-            Debug.LogWarning($"[StageSequencer] Правило S09 исправлено: ждёт {InteractionKind.Pressed} от '{expected}' " +
-                $"(было {rule.mode} / '{rule.objectId}' / {rule.kind}).", this);
-            rule.mode = AdvanceMode.Interaction;
-            rule.objectId = expected;
-            rule.kind = InteractionKind.Pressed;
-            if (rule.delay <= 0f) rule.delay = 0.5f;
-        }
-    }
 
     private void OnEnable()
     {
@@ -96,6 +58,7 @@ public class StageSequencer : MonoBehaviour
 
     private void OnDisable()
     {
+        StopRoutine();
         if (_stages != null)
         {
             _stages.StageEntered -= OnStageEntered;

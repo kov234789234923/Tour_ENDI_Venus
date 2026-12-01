@@ -6,8 +6,13 @@ public class DrillController : MonoBehaviour
 
     private void Awake()
     {
-        if (_animator == null) _animator = GetComponentInChildren<Animator>();
+        if (_animator == null) Debug.LogError("[DrillController] Назначьте Animator бура в Inspector.", this);
         if (_animator != null) _animator.speed = 0f;
+    }
+
+    private void OnEnable()
+    {
+        if (_animator != null) ResetDrill();
     }
 
     public void Play()
@@ -24,8 +29,7 @@ public class DrillController : MonoBehaviour
     {
         if (_animator == null) return;
         _animator.speed = 0f;
-        if (!_animator.gameObject.activeInHierarchy) return;
         _animator.Rebind();
-        _animator.Update(0f);
+        if (_animator.gameObject.activeInHierarchy) _animator.Update(0f);
     }
 }

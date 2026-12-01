@@ -5,6 +5,10 @@ public class VenusPlayerBody : MonoBehaviour
 {
     [SerializeField] private Camera _head;
     [SerializeField] private float _radius = 0.25f;
+    [SerializeField] private float _stepOffset = 0.3f;
+    [SerializeField] private float _slopeLimit = 50f;
+    [SerializeField] private float _skinWidth = 0.03f;
+    [SerializeField] private bool _useExternalDriver;
     [SerializeField] private float _minHeight = 0.6f;
     [SerializeField] private float _maxHeight = 2.2f;
     [SerializeField] private float _gravity = 8.87f;
@@ -14,27 +18,21 @@ public class VenusPlayerBody : MonoBehaviour
     private Vector3 _lastPosition;
     private Vector3 _startPosition;
     private float _verticalSpeed;
-    private bool _driverPresent;
 
     private void Awake()
     {
         _controller = GetComponent<CharacterController>();
         _controller.radius = _radius;
-        _controller.stepOffset = 0.3f;
-        _controller.slopeLimit = 50f;
-        _controller.skinWidth = 0.03f;
-        foreach (var c in GetComponents<Component>())
-        {
-            if (c != null && c.GetType().Name == "CharacterControllerDriver") _driverPresent = true;
-        }
+        _controller.stepOffset = _stepOffset;
+        _controller.slopeLimit = _slopeLimit;
+        _controller.skinWidth = _skinWidth;
+        if (_head == null) Debug.LogError("[VenusPlayerBody] Назначьте камеру XR Origin в Inspector.", this);
         _startPosition = transform.position;
         _lastPosition = transform.position;
     }
 
     private void Update()
     {
-        if (_head == null) _head = GetComponentInChildren<Camera>();
-
         if ((transform.position - _lastPosition).sqrMagnitude > 0.0004f)
         {
             _controller.enabled = false;
@@ -42,7 +40,7 @@ public class VenusPlayerBody : MonoBehaviour
             _verticalSpeed = 0f;
         }
 
-        if (!_driverPresent) FitToHead();
+        if (!_useExternalDriver) FitToHead();
 
         if (_controller.isGrounded && _verticalSpeed < 0f) _verticalSpeed = -1f;
         else _verticalSpeed -= _gravity * Time.deltaTime;

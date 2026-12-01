@@ -15,6 +15,13 @@ public abstract class MechanicBase : MonoBehaviour
 
     protected virtual void OnEnable()
     {
+        if (_stages == null)
+        {
+            Debug.LogError($"[{GetType().Name}] StageManager не назначен в Inspector.", this);
+            enabled = false;
+            return;
+        }
+
         _stages.StageEntered += HandleStageEntered;
         _stages.StageExited += HandleStageExited;
         _stages.InteractionReceived += HandleInteraction;
@@ -22,6 +29,8 @@ public abstract class MechanicBase : MonoBehaviour
 
     protected virtual void OnDisable()
     {
+        if (_stages == null) return;
+
         _stages.StageEntered -= HandleStageEntered;
         _stages.StageExited -= HandleStageExited;
         _stages.InteractionReceived -= HandleInteraction;
@@ -29,7 +38,7 @@ public abstract class MechanicBase : MonoBehaviour
 
     private void HandleStageEntered(StageData d)
     {
-        IsActive = d != null && Array.IndexOf(_activeStageIds, d.stageId) >= 0;
+        IsActive = d != null && _activeStageIds != null && Array.IndexOf(_activeStageIds, d.stageId) >= 0;
         if (!IsActive) return;
         ResetMechanic();
         OnStageStarted(d);

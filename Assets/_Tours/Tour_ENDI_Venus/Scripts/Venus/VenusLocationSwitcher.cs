@@ -57,29 +57,12 @@ public class VenusLocationSwitcher : MonoBehaviour
     private Vector3 _assistantBaseScale = Vector3.one;
     private SubtitleFollow _subtitle;
 
-#if UNITY_EDITOR
-    public void EditorSetup(Transform player, Camera cam, Transform assistant, ScreenFader fader,
-        GameObject introRoot, GameObject outsideSpace, GameObject outsideDescent,
-        Transform introSpawn, Transform introAssistantPoint,
-        GameObject surfaceRoot, GameObject sun, Transform surfaceSpawn, Transform surfaceAssistantPoint,
-        Material surfaceSkybox)
+
+    private void OnDisable()
     {
-        _player = player;
-        _camera = cam;
-        _assistant = assistant;
-        _fader = fader;
-        _introRoot = introRoot;
-        _outsideSpace = outsideSpace;
-        _outsideDescent = outsideDescent;
-        _introSpawn = introSpawn;
-        _introAssistantPoint = introAssistantPoint;
-        _surfaceRoot = surfaceRoot;
-        _sun = sun;
-        _surfaceSpawn = surfaceSpawn;
-        _surfaceAssistantPoint = surfaceAssistantPoint;
-        _surfaceSkybox = surfaceSkybox;
+        StopDescent();
+        StopSunrise();
     }
-#endif
 
     private void Awake()
     {

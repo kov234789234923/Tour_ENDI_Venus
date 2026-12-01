@@ -184,7 +184,7 @@ public static class NeuroScreenTools
             }
             controller.SetEmotionImmediate(before);
             if (shared.GetVector("_BaseMap_ST") != initialMaterialST) throw new Exception("Material changed during expression selection: " + bot.name);
-            report.AppendLine(bot.name + ": body material PASS; screen controller PASS; " + screen.GetType().Name + "; 16/16 expressions, " + mesh.vertexCount + " UV vertices per expression, " + mapping[bot.name].atlas + "; " + mapping[bot.name].reason);
+            report.AppendLine(bot.name + ": body material PASS; screen controller PASS; " + nameof(NeuroScreenEmotion) + "; 16/16 expressions, " + mesh.vertexCount + " UV vertices per expression, " + mapping[bot.name].atlas + "; " + mapping[bot.name].reason);
         }
         var first = bots[0].GetComponent<NeuroScreenEmotion>();
         var second = bots.Length > 1 ? bots[1].GetComponent<NeuroScreenEmotion>() : null;

@@ -30,5 +30,9 @@ public class AdvanceStageAfterSpeech : MonoBehaviour
         if (_stages.CurrentIndex == stageIndex) _stages.Next();
     }
 
-    private void OnDisable() => _routine = null;
+    private void OnDisable()
+    {
+        if (_routine != null) StopCoroutine(_routine);
+        _routine = null;
+    }
 }

@@ -168,7 +168,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3958f295dd9087642afe7edb759e9eba, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NeuroScreenEmotion
+  m_EditorClassIdentifier: Tour_ENDI_Venus::NeuroScreenEmotion
   screenRenderer: {fileID: 2435903426272303629}
   emotion: 0
   uvCenter: {x: 0.5000353, y: 0.5068086}

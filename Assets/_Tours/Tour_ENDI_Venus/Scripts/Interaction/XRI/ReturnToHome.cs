@@ -10,6 +10,7 @@ public class ReturnToHome : MonoBehaviour
 
     private XRBaseInteractable _interactable;
     private Rigidbody _rb;
+    private VenusTabletStickyGrab _stickyGrab;
     private Vector3 _homePos;
     private Quaternion _homeRot;
     private float _timer;
@@ -18,13 +19,14 @@ public class ReturnToHome : MonoBehaviour
     {
         _interactable = GetComponent<XRBaseInteractable>();
         _rb = GetComponent<Rigidbody>();
+        _stickyGrab = GetComponent<VenusTabletStickyGrab>();
         _homePos = transform.position;
         _homeRot = transform.rotation;
     }
 
     private void Update()
     {
-        if (_interactable.isSelected)
+        if (_interactable.isSelected || (_stickyGrab != null && _stickyGrab.IsHeld))
         {
             _timer = 0f;
             return;

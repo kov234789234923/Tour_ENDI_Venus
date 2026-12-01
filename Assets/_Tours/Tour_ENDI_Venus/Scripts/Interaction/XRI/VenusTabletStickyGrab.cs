@@ -8,16 +8,15 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 [RequireComponent(typeof(XRGrabInteractable))]
 public class VenusTabletStickyGrab : MonoBehaviour
 {
-    [Header("Настройки удержания")]
+    [Header("РќР°СЃС‚СЂРѕР№РєРё СѓРґРµСЂР¶Р°РЅРёСЏ")]
     [SerializeField] private Transform _handAnchorOverride;
+    [SerializeField] private Transform _grabPoint;
     [SerializeField] private Vector3 _heldPositionOffset = new Vector3(0f, 0f, 0.02f);
     [SerializeField] private Vector3 _heldRotationOffset = Vector3.zero;
 
     private XRGrabInteractable _grab;
     private Rigidbody _rb;
     private VenusTabletScreen _screen;
-    private Transform _grabPoint;
-
     private Component _pendingInteractor;
 
     private Transform _originalParent;
@@ -29,6 +28,9 @@ public class VenusTabletStickyGrab : MonoBehaviour
     private bool _originalUseGravity;
     private bool _isHeld;
     private bool _isAttaching;
+    private Coroutine _attachRoutine;
+
+    public bool IsHeld => _isHeld;
 
     private void Awake()
     {
@@ -59,6 +61,20 @@ public class VenusTabletStickyGrab : MonoBehaviour
         _grab.selectExited.RemoveListener(OnSelectExited);
     }
 
+    private void OnDisable()
+    {
+        if (_attachRoutine != null)
+        {
+            StopCoroutine(_attachRoutine);
+            _attachRoutine = null;
+        }
+
+        _isAttaching = false;
+        _pendingInteractor = null;
+
+        if (_isHeld) StowTablet();
+    }
+
     private void Update()
     {
         if (_isHeld &&
@@ -81,7 +97,7 @@ public class VenusTabletStickyGrab : MonoBehaviour
         if (_isHeld || _isAttaching) return;
         if (_pendingInteractor == null) return;
 
-        StartCoroutine(AttachAfterRelease());
+        _attachRoutine = StartCoroutine(AttachAfterRelease());
     }
 
     private IEnumerator AttachAfterRelease()
@@ -99,6 +115,8 @@ public class VenusTabletStickyGrab : MonoBehaviour
         if (hand == null)
         {
             _isAttaching = false;
+            _attachRoutine = null;
+            _pendingInteractor = null;
             yield break;
         }
 
@@ -109,8 +127,6 @@ public class VenusTabletStickyGrab : MonoBehaviour
             _rb.isKinematic = true;
             _rb.useGravity = false;
         }
-
-        _grabPoint = transform.Find("GrabPoint");
 
         transform.SetParent(hand, false);
 
@@ -128,6 +144,7 @@ public class VenusTabletStickyGrab : MonoBehaviour
         }
         else
         {
+            Debug.LogError("[Tablet] РќР°Р·РЅР°С‡СЊС‚Рµ GrabPoint РІ Inspector.", this);
             transform.localPosition = _heldPositionOffset;
             transform.localRotation = Quaternion.Euler(_heldRotationOffset);
         }
@@ -136,11 +153,13 @@ public class VenusTabletStickyGrab : MonoBehaviour
 
         _isHeld = true;
         _isAttaching = false;
+        _attachRoutine = null;
+        _pendingInteractor = null;
 
         if (_screen != null)
             _screen.SetHeldState(true);
 
-        Debug.Log("[Tablet] Планшет закреплён в руке.", this);
+        Debug.Log("[Tablet] РџР»Р°РЅС€РµС‚ Р·Р°РєСЂРµРїР»С‘РЅ РІ СЂСѓРєРµ.", this);
     }
 
     public void StowTablet()
@@ -168,6 +187,6 @@ public class VenusTabletStickyGrab : MonoBehaviour
         if (_screen != null)
             _screen.SetHeldState(false);
 
-        Debug.Log("[Tablet] Планшет убран.", this);
+        Debug.Log("[Tablet] РџР»Р°РЅС€РµС‚ СѓР±СЂР°РЅ.", this);
     }
 }

@@ -34,6 +34,7 @@ public class SequenceMechanic : MechanicBase
 
     private readonly HashSet<string> _seen = new HashSet<string>();
     private int _index = -1;
+    private bool _isCompleting;
 
     public bool IsCompleted { get; private set; }
     public string CurrentStepId => _index >= 0 && _index < _steps.Count ? _steps[_index].id : string.Empty;
@@ -47,6 +48,7 @@ public class SequenceMechanic : MechanicBase
     {
         StopAllCoroutines();
         IsCompleted = false;
+        _isCompleting = false;
         _seen.Clear();
         foreach (var s in _steps)
         {
@@ -60,6 +62,16 @@ public class SequenceMechanic : MechanicBase
     protected override void OnStageFinished(StageData d)
     {
         StopAllCoroutines();
+        _seen.Clear();
+        _index = -1;
+        IsCompleted = false;
+        _isCompleting = false;
+
+        foreach (Step step in _steps)
+        {
+            SetEnabled(step.unlockOnEnter, false);
+            SetEnabled(step.lockOnComplete, false);
+        }
     }
 
     protected override void Handle(InteractionEvent e)
@@ -74,11 +86,19 @@ public class SequenceMechanic : MechanicBase
             _seen.Add(r.kind + ":" + r.objectId);
             break;
         }
-        if (_seen.Count == step.requires.Count) Complete();
+        int requiredCount = 0;
+        foreach (Requirement requirement in step.requires)
+        {
+            if (requirement != null)
+                requiredCount++;
+        }
+
+        if (_seen.Count >= requiredCount) Complete();
     }
 
     private void Advance()
     {
+        _isCompleting = false;
         _index++;
         _seen.Clear();
 
@@ -106,6 +126,10 @@ public class SequenceMechanic : MechanicBase
 
     private void Complete()
     {
+        if (_isCompleting || IsCompleted || _index < 0 || _index >= _steps.Count)
+            return;
+
+        _isCompleting = true;
         var step = _steps[_index];
         SetEnabled(step.lockOnComplete, false);
         step.onComplete.Invoke();

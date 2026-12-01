@@ -5,16 +5,12 @@ public class VenusDirector : MonoBehaviour
 {
     [Header("Этапы")]
     [SerializeField] private StageManager _stages;
+    [SerializeField] private AttemptStats _stats;
+    [SerializeField] private JournalService _journal;
     [SerializeField] private string _resetStage = "S01";
     [SerializeField] private string _endStage = "S10";
     [SerializeField] private string _dropStage = "S05";
     [SerializeField] private string _questStage = "S06";
-    [SerializeField] private string _sendStage = "S08";
-    [SerializeField] private string _teleportStage = "S09";
-
-    [Header("ID объектов взаимодействия")]
-    [SerializeField] private string _sendId = "btn_send";
-    [SerializeField] private string _teleportId = "btn_teleport";
 
     [Header("Игрок и помощник")]
     [SerializeField] private Transform _player;
@@ -26,10 +22,9 @@ public class VenusDirector : MonoBehaviour
     [Header("Объекты поверхности")]
     [SerializeField] private GameObject _lander;
     [SerializeField] private GameObject _tablet;
+    [SerializeField] private VenusTabletScreen _tabletScreen;
     [SerializeField] private GameObject _drill;
     [SerializeField] private GameObject _tabletStand;
-    [SerializeField] private GameObject _sendButton;
-    [SerializeField] private GameObject _teleportButton;
 
     [Header("Падение аппарата")]
     [SerializeField] private float _dropHeight = 50f;
@@ -42,25 +37,6 @@ public class VenusDirector : MonoBehaviour
     private Coroutine _drop;
     private Coroutine _move;
 
-#if UNITY_EDITOR
-    public void EditorSetup(StageManager stages, Transform player, Transform assistant, ScreenFader fader,
-        Transform questSpawn, Transform assistantQuestPoint, GameObject lander, GameObject tablet,
-        GameObject drill, GameObject tabletStand, GameObject sendButton, GameObject teleportButton)
-    {
-        _stages = stages;
-        _player = player;
-        _assistant = assistant;
-        _fader = fader;
-        _questSpawn = questSpawn;
-        _assistantQuestPoint = assistantQuestPoint;
-        _lander = lander;
-        _tablet = tablet;
-        _drill = drill;
-        _tabletStand = tabletStand;
-        _sendButton = sendButton;
-        _teleportButton = teleportButton;
-    }
-#endif
 
     private void Awake()
     {
@@ -74,30 +50,9 @@ public class VenusDirector : MonoBehaviour
             _landerRot = _lander.transform.rotation;
         }
         FixSkinned(_drill);
-        if (_tablet != null && _tablet.GetComponent<VenusTabletScreen>() == null)
-            _tablet.AddComponent<VenusTabletScreen>();
-        HideLegacyButtons();
+        if (_tabletScreen == null)
+            Debug.LogError("[VenusDirector] Назначьте VenusTabletScreen в Inspector.", this);
         HideQuestObjects();
-    }
-
-    private void HideLegacyButtons()
-    {
-        SetActive(_sendButton, false);
-        SetActive(_teleportButton, false);
-        foreach (var go in FindRelayObjects(_sendId)) go.SetActive(false);
-        foreach (var go in FindRelayObjects(_teleportId)) go.SetActive(false);
-    }
-
-    public static System.Collections.Generic.List<GameObject> FindRelayObjects(string objectId)
-    {
-        var result = new System.Collections.Generic.List<GameObject>();
-        foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            if (mb == null || mb.GetType().Name != "InteractionRelay") continue;
-            var prop = mb.GetType().GetProperty("ObjectId");
-            if (prop != null && (prop.GetValue(mb) as string) == objectId) result.Add(mb.gameObject);
-        }
-        return result;
     }
 
     private void OnEnable()
@@ -107,6 +62,10 @@ public class VenusDirector : MonoBehaviour
 
     private void OnDisable()
     {
+        if (_drop != null) StopCoroutine(_drop);
+        if (_move != null) StopCoroutine(_move);
+        _drop = null;
+        _move = null;
         if (_stages != null) _stages.StageEntered -= OnStageEntered;
     }
 
@@ -115,11 +74,15 @@ public class VenusDirector : MonoBehaviour
         if (data == null) return;
         string id = data.stageId;
 
-        if (id == _resetStage || id == _endStage) ResetWorld();
+        if (id == _resetStage)
+        {
+            ResetWorld();
+            if (_stats != null) _stats.ResetAll();
+            if (_journal != null) _journal.Clear();
+        }
+        else if (id == _endStage) ResetWorld();
         else if (id == _dropStage) DropLander();
         else if (id == _questStage) BeginQuest();
-
-        if (id == _sendStage || id == _teleportStage) HideLegacyButtons();
     }
 
     private void ResetWorld()
@@ -128,6 +91,7 @@ public class VenusDirector : MonoBehaviour
         if (_move != null) StopCoroutine(_move);
         _drop = null;
         _move = null;
+        if (_tabletScreen != null) _tabletScreen.ResetForScenario();
         HideQuestObjects();
         if (_lander != null) _lander.transform.SetPositionAndRotation(_landerEnd, _landerRot);
     }
