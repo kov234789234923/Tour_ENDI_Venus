@@ -106,6 +106,16 @@
       "source": "builtin",
       "dependencies": {}
     },
+    "com.unity.feature.vr": {
+      "version": "1.0.1",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.xr.interaction.toolkit": "3.2.2",
+        "com.unity.xr.oculus": "4.5.6",
+        "com.unity.xr.openxr": "1.15.1"
+      }
+    },
     "com.unity.ide.rider": {
       "version": "3.0.40",
       "depth": 0,
@@ -163,7 +173,7 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.pipeline": {
-      "version": "0.9.1-exp.1",
+      "version": "1.0.1",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -330,6 +340,16 @@
         "com.unity.xr.core-utils": "2.2.1",
         "com.unity.modules.subsystems": "1.0.0",
         "com.unity.xr.legacyinputhelpers": "2.1.11"
+      },
+      "url": "https://packages.unity.com"
+    },
+    "com.unity.xr.oculus": {
+      "version": "4.5.6",
+      "depth": 1,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.xr.management": "4.4.0",
+        "com.unity.modules.androidjni": "1.0.0"
       },
       "url": "https://packages.unity.com"
     },
